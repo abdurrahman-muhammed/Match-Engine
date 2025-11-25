@@ -1,0 +1,57 @@
+<<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Live Order Book Viewer</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #trades-body tr:nth-child(even) { background: #f2f2f2; }
+        table { border-collapse: collapse; width: 100%; margin-top: 15px; }
+        th, td { border: 1px solid #ccc; padding: 5px 8px; }
+    </style>
+</head>
+<body>
+    <h1>Live Market Data</h1>
+    <h2 id="bbo">Best Bid/Ask loading...</h2>
+
+    <h3>Trades</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Incoming</th>
+                <th>Resting</th>
+                <th>Price</th>
+                <th>Qty</th>
+            </tr>
+        </thead>
+        <tbody id="trades-body"></tbody>
+    </table>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8080");
+        const tradesBody = document.getElementById("trades-body");
+        const bboDiv = document.getElementById("bbo");
+
+        ws.onmessage = (ev) => {
+            const msg = ev.data;
+
+            if (msg.startsWith("T|")) {
+                const [, incoming, resting, price, qty] = msg.split("|");
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${incoming}</td>
+                    <td>${resting}</td>
+                    <td>${price}</td>
+                    <td>${qty}</td>
+                `;
+                tradesBody.prepend(row);
+            }
+            else if (msg.startsWith("BBO|")) {
+                const [, bid, bidQty, ask, askQty] = msg.split("|");
+                bboDiv.textContent =
+                    `Bid: ${bid} x ${bidQty}    |    Ask: ${ask} x ${askQty}`;
+            }
+        };
+    </script>
+</body>
+</html>

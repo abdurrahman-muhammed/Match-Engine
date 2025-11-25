@@ -1,0 +1,29 @@
+# Visual Studio
+.vs/
+
+# Visual Studio build output
+[Bb]in/
+[Oo]bj/
+x64/
+x86/
+Debug/
+Release/
+*.user
+*.suo
+
+# VS intermediate files
+*.VC.db
+*.VC.opendb
+*.ipch
+
+# CMake build dirs (if ever added)
+CMakeFiles/
+CMakeCache.txt
+
+# Node/Web UI stuff
+node_modules/
+*.log
+
+# Backup
+*.tmp
+*.cache
